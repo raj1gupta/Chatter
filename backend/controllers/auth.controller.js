@@ -21,7 +21,7 @@ export const signup = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     // Profile Pic Placeholder
-    const profilePic = `https://ui-avatars.com/api/?name=${fullName.replace(" ", "+")}`;
+    const profilePic = `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}`;
 
     const newUser = new User({
       fullName,

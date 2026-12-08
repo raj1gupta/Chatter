@@ -8,10 +8,7 @@ const useListenMessages = () => {
     const { setMessages, selectedConversation, addUnreadMessage } = useConversation();
 
     useEffect(() => {
-        console.log("useListenMessages: Registering socket event 'newMessage'. Socket connected:", socket?.connected);
-        
         const handleNewMessage = (newMessage) => {
-            console.log("useListenMessages: Received 'newMessage' event on client:", newMessage);
             if (newMessage.senderId === selectedConversation?._id) {
                 setMessages((prev) => [...prev, newMessage]);
             } else {
@@ -23,7 +20,6 @@ const useListenMessages = () => {
         socket?.on("newMessage", handleNewMessage);
 
         return () => {
-            console.log("useListenMessages: Cleaning up 'newMessage' listener");
             socket?.off("newMessage", handleNewMessage);
         };
     }, [socket, setMessages, selectedConversation?._id, addUnreadMessage]);

@@ -46,7 +46,6 @@ io.use((socket, next) => {
 
 io.on("connection", (socket) => {
   const userId = socket.userId;
-  console.log("a user connected", socket.id, "with userId:", userId);
 
   socket.join(userId);
   onlineUsers.set(userId, (onlineUsers.get(userId) || 0) + 1);
@@ -55,7 +54,6 @@ io.on("connection", (socket) => {
   io.emit("getOnlineUsers", Array.from(onlineUsers.keys()));
 
   socket.on("disconnect", () => {
-    console.log("user disconnected", socket.id, "with userId:", userId);
     const count = onlineUsers.get(userId) || 0;
     if (count <= 1) {
       onlineUsers.delete(userId);
