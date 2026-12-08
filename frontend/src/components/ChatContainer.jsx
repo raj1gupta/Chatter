@@ -3,6 +3,7 @@ import useConversation from "../zustand/useConversation";
 import { useAuthContext } from "../context/AuthContext";
 import { useSocketContext } from "../context/SocketContext";
 import toast from "react-hot-toast";
+import api from "../lib/api";
 import { FiSend } from "react-icons/fi";
 import { format } from "date-fns";
 
@@ -24,12 +25,10 @@ const ChatContainer = () => {
             if (!selectedConversation) return;
             setLoading(true);
             try {
-                const res = await fetch(`/api/messages/${selectedConversation._id}`);
-                const data = await res.json();
-                if (data.error) throw new Error(data.error);
+                const { data } = await api.get(`/api/messages/${selectedConversation._id}`);
                 setMessages(data);
             } catch (error) {
-                toast.error(error.message);
+                toast.error(error.response?.data?.error || error.message);
             } finally {
                 setLoading(false);
             }
@@ -50,18 +49,14 @@ const ChatContainer = () => {
         e.preventDefault();
         if (!newMessage) return;
         try {
-            const res = await fetch(`/api/messages/send/${selectedConversation._id}`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ message: newMessage })
+            const { data } = await api.post(`/api/messages/send/${selectedConversation._id}`, {
+                message: newMessage
             });
-            const data = await res.json();
-            if (data.error) throw new Error(data.error);
 
             setMessages([...messages, data]);
             setNewMessage("");
         } catch (error) {
-            toast.error(error.message);
+            toast.error(error.response?.data?.error || error.message);
         }
     };
 

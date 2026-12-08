@@ -4,6 +4,7 @@ import useConversation from "../zustand/useConversation";
 import { useSocketContext } from "../context/SocketContext";
 import useLogout from "../hooks/useLogout";
 import { useAuthContext } from "../context/AuthContext";
+import api from "../lib/api";
 import { FiLogOut, FiSearch } from "react-icons/fi";
 
 const Sidebar = () => {
@@ -20,12 +21,10 @@ const Sidebar = () => {
     const getConversations = async () => {
       setLoading(true);
       try {
-        const res = await fetch("/api/users");
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
+        const { data } = await api.get("/api/users");
         setConversations(data);
       } catch (error) {
-        toast.error(error.message);
+        toast.error(error.response?.data?.error || error.message);
       } finally {
         setLoading(false);
       }

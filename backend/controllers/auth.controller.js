@@ -81,3 +81,16 @@ export const logout = (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
+
+export const getMe = (req, res) => {
+  try {
+    res.status(200).json({
+      _id: req.user._id,
+      fullName: req.user.fullName,
+      profilePic: req.user.profilePic,
+    });
+  } catch (error) {
+    console.log("Error in getMe controller", error.message);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+};
