@@ -69,20 +69,20 @@ const ChatContainer = () => {
     }
 
     return (
-        <div className={`chat-wrapper ${!selectedConversation ? 'mobile-hidden' : ''}`} style={{ flex: 1, display: "flex", flexDirection: "column", background: "var(--bg-darker)" }}>
+        <div className={`chat-wrapper ${!selectedConversation ? 'mobile-hidden' : ''}`}>
             {/* Header */}
             <div style={{ padding: "20px", display: "flex", alignItems: "center", background: "var(--bg-dark)", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                <button className="mobile-only-btn" style={{ marginRight: "10px", padding: "5px" }} onClick={() => setSelectedConversation(null)}>
+                <button className="mobile-only-btn" onClick={() => setSelectedConversation(null)}>
                     <span style={{ fontSize: "1.2rem", color: "var(--text-secondary)" }}>←</span>
                 </button>
-                <img src={selectedConversation.profilePic} alt={selectedConversation.fullName} style={{ width: "40px", height: "40px", borderRadius: "50%" }} />
-                <div style={{ marginLeft: "15px" }}>
-                    <h3 style={{ fontSize: "1rem", fontWeight: "600" }}>{selectedConversation.fullName}</h3>
+                <img src={selectedConversation.profilePic} alt={selectedConversation.fullName} style={{ width: "40px", height: "40px", borderRadius: "50%", flexShrink: 0 }} />
+                <div style={{ marginLeft: "15px", minWidth: 0, flex: 1 }}>
+                    <h3 className="truncate-text" style={{ fontSize: "1rem", fontWeight: "600" }}>{selectedConversation.fullName}</h3>
                 </div>
             </div>
 
             {/* Messages */}
-            <div style={{ flex: 1, padding: "20px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "15px" }}>
+            <div className="chat-messages">
                 {!loading && messages.length === 0 && (
                     <p style={{ textAlign: "center", color: "var(--text-secondary)", marginTop: "20px" }}>Send a message to start the conversation</p>
                 )}
@@ -93,15 +93,13 @@ const ChatContainer = () => {
                     const time = format(new Date(m.createdAt), "HH:mm");
                     return (
                         <div key={m._id} ref={lastMessageRef} style={{ display: "flex", justifyContent: fromMe ? "flex-end" : "flex-start", width: "100%" }}>
-                            <div style={{
-                                background: fromMe ? "var(--bubble-sent)" : "var(--bubble-received)",
-                                padding: "12px 18px",
-                                borderRadius: fromMe ? "20px 20px 0 20px" : "20px 20px 20px 0",
-                                maxWidth: "70%",
-                                color: "white",
-                                fontSize: "0.95rem",
-                                wordBreak: "break-word"
-                            }}>
+                            <div
+                                className="message-bubble"
+                                style={{
+                                    background: fromMe ? "var(--bubble-sent)" : "var(--bubble-received)",
+                                    borderRadius: fromMe ? "20px 20px 0 20px" : "20px 20px 20px 0"
+                                }}
+                            >
                                 {m.message}
                                 <div style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.5)", marginTop: "5px", textAlign: "right" }}>
                                     {time}
@@ -113,15 +111,15 @@ const ChatContainer = () => {
             </div>
 
             {/* Input Form */}
-            <form onSubmit={sendMessage} style={{ padding: "20px", background: "var(--bg-dark)", borderTop: "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center" }}>
+            <form onSubmit={sendMessage} className="chat-input-form">
                 <input 
                     type="text" 
                     placeholder="Message..." 
-                    style={{ flex: 1, background: "var(--bg-darker)", padding: "12px 20px", borderRadius: "20px", color: "white" }} 
+                    className="chat-input"
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                 />
-                <button type="submit" style={{ marginLeft: "15px", background: "var(--accent-color)", width: "45px", height: "45px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <button type="submit" className="chat-send-btn">
                     <FiSend />
                 </button>
             </form>

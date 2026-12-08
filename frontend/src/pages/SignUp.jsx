@@ -19,7 +19,7 @@ const SignUp = () => {
 
   return (
     <div className="form-container flex-col items-center justify-center">
-      <h1 style={{ fontSize: "1.8rem", marginBottom: "1.5rem", fontWeight: "600" }}>
+      <h1 className="form-title">
         Sign Up <span style={{ color: "var(--accent-color)" }}>Chatter</span>
       </h1>
 

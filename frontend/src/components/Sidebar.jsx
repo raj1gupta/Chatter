@@ -37,7 +37,7 @@ const Sidebar = () => {
   );
 
   return (
-    <div className={`sidebar-container ${selectedConversation ? 'mobile-hidden' : ''}`} style={{ width: "300px", background: "var(--bg-dark)", borderRight: "1px solid rgba(255,255,255,0.05)", display: "flex", flexDirection: "column" }}>
+    <div className={`sidebar-container ${selectedConversation ? 'mobile-hidden' : ''}`}>
       {/* Header */}
       <div style={{ padding: "20px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <h2 style={{ fontSize: "1.2rem", fontWeight: "600" }}>Messages</h2>
@@ -82,8 +82,8 @@ const Sidebar = () => {
                   <div style={{ position: "absolute", bottom: "0", right: "0", width: "12px", height: "12px", background: "#4ade80", borderRadius: "50%", border: "2px solid var(--bg-dark)" }}></div>
                 )}
               </div>
-              <div style={{ marginLeft: "15px", flex: 1 }}>
-                <h3 style={{ fontSize: "1rem", fontWeight: "500", marginBottom: "3px" }}>{c.fullName}</h3>
+              <div style={{ marginLeft: "15px", flex: 1, minWidth: 0 }}>
+                <h3 className="truncate-text" style={{ fontSize: "1rem", fontWeight: "500", marginBottom: "3px" }}>{c.fullName}</h3>
               </div>
               {unreadCount > 0 && (
                 <div style={{ background: "var(--accent-color)", color: "white", borderRadius: "50%", padding: "2px 8px", fontSize: "0.8rem", fontWeight: "bold" }}>
