@@ -16,9 +16,7 @@ export const SocketContextProvider = ({ children }) => {
     useEffect(() => {
         if (authUser) {
             const socket = io("/", {
-                query: {
-                    userId: authUser._id,
-                },
+                withCredentials: true,
             });
 
             setSocket(socket);
