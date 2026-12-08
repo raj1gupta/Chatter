@@ -15,7 +15,7 @@ const Login = () => {
   return (
     <div className="form-container flex-col items-center justify-center">
       <h1 style={{ fontSize: "1.8rem", marginBottom: "1.5rem", fontWeight: "600" }}>
-        Login to <span style={{ color: "var(--accent-color)" }}>ChatApp</span>
+        Login to <span style={{ color: "var(--accent-color)" }}>Chatter</span>
       </h1>
 
       <form className="w-full" onSubmit={handleSubmit}>
