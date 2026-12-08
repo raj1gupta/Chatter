@@ -1,6 +1,6 @@
 import Conversation from "../models/conversation.model.js";
 import Message from "../models/message.model.js";
-import { getReceiverSocketId, io } from "../socket/socket.js";
+import { io } from "../socket/socket.js";
 
 export const sendMessage = async (req, res) => {
   try {
@@ -31,16 +31,8 @@ export const sendMessage = async (req, res) => {
     // Run in parallel
     await Promise.all([conversation.save(), newMessage.save()]);
 
-    // SOCKET IO FUNCTIONALITY WILL GO HERE
-    console.log("sendMessage: senderId =", senderId, "receiverId =", receiverId);
-    const receiverSocketId = getReceiverSocketId(receiverId);
-    console.log("sendMessage: receiverSocketId =", receiverSocketId);
-    if (receiverSocketId) {
-      console.log("sendMessage: emitting newMessage to socket", receiverSocketId);
-      io.to(receiverSocketId).emit("newMessage", newMessage);
-    } else {
-      console.log("sendMessage: receiver is offline, not emitting socket event");
-    }
+    // SOCKET IO FUNCTIONALITY
+    io.to(receiverId.toString()).emit("newMessage", newMessage);
 
     res.status(201).json(newMessage);
   } catch (error) {

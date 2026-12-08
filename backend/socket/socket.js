@@ -14,11 +14,7 @@ const io = new Server(server, {
   }
 });
 
-export const getReceiverSocketId = (receiverId) => {
-  return userSocketMap[receiverId];
-};
-
-const userSocketMap = {}; // {userId: socketId}
+const onlineUsers = new Map(); // Map<userId, connectionCount>
 
 io.use((socket, next) => {
   try {
@@ -48,22 +44,22 @@ io.use((socket, next) => {
 io.on("connection", (socket) => {
   const userId = socket.userId;
   console.log("a user connected", socket.id, "with userId:", userId);
-  
-  if (userId && userId !== "undefined") {
-    userSocketMap[userId] = socket.id;
-  }
-  console.log("current userSocketMap:", userSocketMap);
+
+  socket.join(userId);
+  onlineUsers.set(userId, (onlineUsers.get(userId) || 0) + 1);
 
   // io.emit() is used to send events to all the connected clients
-  io.emit("getOnlineUsers", Object.keys(userSocketMap));
+  io.emit("getOnlineUsers", Array.from(onlineUsers.keys()));
 
   socket.on("disconnect", () => {
     console.log("user disconnected", socket.id, "with userId:", userId);
-    if (userId) {
-      delete userSocketMap[userId];
+    const count = onlineUsers.get(userId) || 0;
+    if (count <= 1) {
+      onlineUsers.delete(userId);
+    } else {
+      onlineUsers.set(userId, count - 1);
     }
-    console.log("current userSocketMap after disconnect:", userSocketMap);
-    io.emit("getOnlineUsers", Object.keys(userSocketMap));
+    io.emit("getOnlineUsers", Array.from(onlineUsers.keys()));
   });
 });
 
