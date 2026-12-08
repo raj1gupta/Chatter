@@ -5,12 +5,14 @@ import { useSocketContext } from "../context/SocketContext";
 import useLogout from "../hooks/useLogout";
 import { useAuthContext } from "../context/AuthContext";
 import api from "../lib/api";
-import { FiLogOut, FiSearch } from "react-icons/fi";
+import { FiLogOut, FiSearch, FiVolume2, FiVolumeX } from "react-icons/fi";
+import { isSoundMuted, setSoundMuted } from "../utils/notificationSound";
 
 const Sidebar = () => {
   const [search, setSearch] = useState("");
   const [conversations, setConversations] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [muted, setMuted] = useState(() => isSoundMuted());
 
   const { selectedConversation, setSelectedConversation, unreadMessages, clearUnreadMessages } = useConversation();
   const { onlineUsers } = useSocketContext();
@@ -106,10 +108,24 @@ const Sidebar = () => {
             </div>
           </div>
         )}
-        <button onClick={logout} style={{ display: "flex", alignItems: "center", color: "var(--text-secondary)", gap: "10px", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
-          <FiLogOut size={20} />
-          <span>Logout</span>
-        </button>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <button onClick={logout} style={{ display: "flex", alignItems: "center", color: "var(--text-secondary)", gap: "10px", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+            <FiLogOut size={20} />
+            <span>Logout</span>
+          </button>
+          <button
+            onClick={() => {
+              const next = !muted;
+              setMuted(next);
+              setSoundMuted(next);
+            }}
+            title={muted ? "Unmute notifications" : "Mute notifications"}
+            aria-label={muted ? "Unmute notifications" : "Mute notifications"}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-secondary)", background: "none", border: "none", cursor: "pointer", padding: "6px" }}
+          >
+            {muted ? <FiVolumeX size={20} /> : <FiVolume2 size={20} />}
+          </button>
+        </div>
       </div>
     </div>
   );
