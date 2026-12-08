@@ -38,26 +38,52 @@ const ChatContainer = () => {
     }, [selectedConversation?._id, setMessages]);
 
     useEffect(() => {
-        setTimeout(() => {
-            lastMessageRef.current?.scrollIntoView({ behavior: "smooth" });
-        }, 100);
-    }, [messages]);
+        lastMessageRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, [messages.length, loading, selectedConversation?._id]);
 
     // Socket message listening moved to useListenMessages hook globally
 
-    const sendMessage = async (e) => {
-        e.preventDefault();
-        if (!newMessage) return;
+    const deliverMessage = async (tempId, text, receiverId) => {
         try {
-            const { data } = await api.post(`/api/messages/send/${selectedConversation._id}`, {
-                message: newMessage
+            const { data } = await api.post(`/api/messages/send/${receiverId}`, {
+                message: text
             });
 
-            setMessages([...messages, data]);
-            setNewMessage("");
+            setMessages((prev) =>
+                prev.map((msg) => (msg._id === tempId ? data : msg))
+            );
         } catch (error) {
+            setMessages((prev) =>
+                prev.map((msg) => (msg._id === tempId ? { ...msg, status: "failed" } : msg))
+            );
             toast.error(error.response?.data?.error || error.message);
         }
+    };
+
+    const sendMessage = async (e) => {
+        e.preventDefault();
+        const text = newMessage.trim();
+        if (!text) return;
+
+        const tempId = "temp-" + Date.now();
+        const tempMessage = {
+            _id: tempId,
+            senderId: authUser._id,
+            message: text,
+            createdAt: new Date().toISOString(),
+            status: "sending"
+        };
+
+        setMessages((prev) => [...prev, tempMessage]);
+        setNewMessage("");
+        await deliverMessage(tempId, text, selectedConversation._id);
+    };
+
+    const retrySendMessage = async (failedMessage) => {
+        setMessages((prev) =>
+            prev.map((msg) => (msg._id === failedMessage._id ? { ...msg, status: "sending" } : msg))
+        );
+        await deliverMessage(failedMessage._id, failedMessage.message, selectedConversation._id);
     };
 
     if (!selectedConversation) {
@@ -87,17 +113,19 @@ const ChatContainer = () => {
                     <p style={{ textAlign: "center", color: "var(--text-secondary)", marginTop: "20px" }}>Send a message to start the conversation</p>
                 )}
                 {loading && <p style={{ textAlign: "center", color: "var(--text-secondary)" }}>Loading messages...</p>}
-                
-                {!loading && messages.length > 0 && messages.map((m) => {
+
+                {!loading && messages.length > 0 && messages.map((m, index) => {
                     const fromMe = m.senderId === authUser._id;
                     const time = format(new Date(m.createdAt), "HH:mm");
+                    const isLast = index === messages.length - 1;
                     return (
-                        <div key={m._id} ref={lastMessageRef} style={{ display: "flex", justifyContent: fromMe ? "flex-end" : "flex-start", width: "100%" }}>
+                        <div key={m._id} ref={isLast ? lastMessageRef : null} style={{ display: "flex", flexDirection: "column", alignItems: fromMe ? "flex-end" : "flex-start", width: "100%" }}>
                             <div
                                 className="message-bubble"
                                 style={{
                                     background: fromMe ? "var(--bubble-sent)" : "var(--bubble-received)",
-                                    borderRadius: fromMe ? "20px 20px 0 20px" : "20px 20px 20px 0"
+                                    borderRadius: fromMe ? "20px 20px 0 20px" : "20px 20px 20px 0",
+                                    opacity: m.status === "sending" ? 0.6 : 1
                                 }}
                             >
                                 {m.message}
@@ -105,6 +133,15 @@ const ChatContainer = () => {
                                     {time}
                                 </div>
                             </div>
+                            {m.status === "failed" && (
+                                <button
+                                    type="button"
+                                    onClick={() => retrySendMessage(m)}
+                                    style={{ fontSize: "0.75rem", color: "#f87171", marginTop: "4px" }}
+                                >
+                                    Failed to send. Retry
+                                </button>
+                            )}
                         </div>
                     );
                 })}
@@ -112,9 +149,9 @@ const ChatContainer = () => {
 
             {/* Input Form */}
             <form onSubmit={sendMessage} className="chat-input-form">
-                <input 
-                    type="text" 
-                    placeholder="Message..." 
+                <input
+                    type="text"
+                    placeholder="Message..."
                     className="chat-input"
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
