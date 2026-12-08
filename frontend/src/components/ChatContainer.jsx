@@ -26,7 +26,7 @@ const ChatContainer = () => {
             setLoading(true);
             try {
                 const { data } = await api.get(`/api/messages/${selectedConversation._id}`);
-                setMessages(data);
+                setMessages(data.messages);
             } catch (error) {
                 toast.error(error.response?.data?.error || error.message);
             } finally {
