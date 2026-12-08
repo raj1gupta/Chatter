@@ -15,7 +15,7 @@ export const SocketContextProvider = ({ children }) => {
 
     useEffect(() => {
         if (authUser) {
-            const socket = io("/", {
+            const socket = io(import.meta.env.VITE_API_URL || "/", {
                 withCredentials: true,
             });
 

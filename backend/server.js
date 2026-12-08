@@ -13,14 +13,21 @@ import { app, server } from "./socket/socket.js";
 
 dotenv.config();
 const PORT = process.env.PORT || 5000;
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+
+app.set("trust proxy", 1);
 
 app.use(cors({
-  origin: "http://localhost:5173", // default vite port
+  origin: CLIENT_URL,
   credentials: true,
 }));
 
 app.use(express.json()); // to parse incoming requests with JSON payloads (from req.body)
 app.use(cookieParser());
+
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 app.use("/api/auth", authRoutes);
 app.use("/api/messages", messageRoutes);
